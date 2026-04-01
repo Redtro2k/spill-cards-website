@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spill Cards</title>
+    <!-- Include Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        /* CSS resets and base styles */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(-45deg, #ffb6c1, #ffc0cb, #fad0c4, #fbc2eb);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            color: #333;
+            overflow: hidden;
+            position: relative;
+        }
+
+        @keyframes gradientBG {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        /* Particles - floating hearts effect */
+        .hearts-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .heart {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 20px;
+            animation: float 6s linear infinite;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) scale(0.5);
+                opacity: 0;
+            }
+
+            20% {
+                opacity: 1;
+            }
+
+            80% {
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(-20vh) scale(1.5);
+                opacity: 0;
+            }
+        }
+
+        /* Header area */
+        header {
+            text-align: center;
+            margin-top: 5vh;
+            z-index: 1;
+            padding: 0 15px;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.8rem;
+            color: #fff;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+
+        p.subtitle {
+            font-size: 1rem;
+            color: #fff;
+            font-weight: 400;
+            letter-spacing: 1px;
+            text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Main app container */
+        main {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex-grow: 1;
+            z-index: 1;
+            width: 100%;
+            padding: 20px;
+        }
+
+        /* Single Card Container - Perspective for 3D effect */
+        .card-container {
+            perspective: 1200px;
+            width: 100%;
+            max-width: 360px;
+            height: 500px;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        /* Card styles */
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+            border-radius: 25px;
+            cursor: pointer;
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 25px;
+            padding: 40px 30px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        .card-front {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 240, 245, 0.9));
+        }
+
+        .card-front::before {
+            content: "❤️";
+            font-size: 70px;
+            opacity: 0.9;
+            margin-bottom: 25px;
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.1));
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .card-front-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            color: #d17887;
+            font-weight: 600;
+        }
+
+        .card-back {
+            transform: rotateY(180deg);
+            background: rgba(255, 255, 255, 0.98);
+            padding: 40px;
+        }
+
+        .card-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            color: #4a4a4a;
+            line-height: 1.5;
+            font-style: italic;
+        }
+
+        .card-number {
+            position: absolute;
+            bottom: 30px;
+            font-size: 0.95rem;
+            color: #b0b0b0;
+            font-weight: 400;
+            letter-spacing: 1px;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+            max-width: 360px;
+        }
+
+        button {
+            padding: 16px 28px;
+            border: none;
+            border-radius: 35px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            letter-spacing: 0.5px;
+        }
+
+        .btn-pick {
+            background-color: #fff;
+            color: #d17887;
+        }
+
+        .btn-pick:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+            background-color: #fffafb;
+        }
+
+        .btn-pick:active {
+            transform: translateY(1px);
+        }
+
+        .btn-pick-disabled {
+            background-color: #f2f2f2 !important;
+            color: #c0c0c0 !important;
+            cursor: not-allowed !important;
+            transform: none !important;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05) !important;
+        }
+
+        .row-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .btn-small {
+            flex: 1;
+            padding: 14px;
+            font-size: 0.95rem;
+            background-color: rgba(255, 255, 255, 0.25);
+            color: #fff;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .btn-small:hover {
+            background-color: rgba(255, 255, 255, 0.4);
+        }
+
+        /* Footer */
+        footer {
+            margin-bottom: 25px;
+            z-index: 1;
+        }
+
+        .made-for {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.95);
+            font-weight: 400;
+            letter-spacing: 1.5px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Media queries */
+        @media (max-height: 750px) {
+            .card-container {
+                height: 420px;
+                max-width: 320px;
+            }
+
+            h1 {
+                font-size: 2.3rem;
+            }
+
+            .card-text {
+                font-size: 1.3rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="hearts-bg" id="heartsBg"></div>
+
+    <header>
+        <h1>Spill Cards</h1>
+        <p class="subtitle">Take your time. Answer honestly.</p>
+    </header>
+
+    <main>
+        <div class="card-container">
+            <div class="card" id="spillCard">
+                <div class="card-face card-front">
+                    <div class="card-front-text" id="frontText">Tap to Pick</div>
+                </div>
+                <div class="card-face card-back">
+                    <div class="card-text" id="questionText">Ready?</div>
+                    <div class="card-number" id="cardNumber">Deck Loaded</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-pick" id="pickBtn">Pick a Card</button>
+            <div class="row-buttons">
+                <button class="btn-small" id="resetBtn">Reset</button>
+                <button class="btn-small" id="musicBtn">Music: Off</button>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="made-for">Made for Tessa ❤️</div>
+    </footer>
+
+    <audio id="bgMusic" loop autoplay>
+        <source src="songs.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const masterQuestions = [
+            "If your family didn't approved of me, would you still choose me?",
+            "What's your biggest fear when it comes to our relationship?",
+            "What's something i did for you'll never forget?",
+            "if we faced something really hard, what would keep you from gving up on us?",
+            "if you had one wish for us, what would it be?",
+            "What changed in your life after we met?",
+            "What is your favorite physical feature of mine? Bakit yun?",
+            "If you’ve had someone before, do you ever find yourself comparing me to them?",
+            "Describe our perfect day together from start to finish. Paano mo gustong maubos yung oras natin?",
+            "What's something you've always wanted to do but were too sacred to try?",
+            "Is there anything you haven’t told me that you think might affect us?”",
+            "When do you feel the most loved by me? Yung feeling safe and special ka.",
+            "What is a fear or insecurity you have that you want me to help you overcome? Trust me.",
+            "What are you most looking forward to in our future? Yung mga pangarap natin.",
+            "What’s something about you that you’ve never fully shared with me yet?",
+            "Ano yung dream life mo kasama ako? Describe it to me.",
+            "What's a small, everyday thing I do that makes you smile? Kahit yung pinaka-simple lang.",
+            "What truth about you takes the most courage to admit?",
+            "Is there a part of your past you find hard to open up about?",
+            "What’s something about yourself that’s hard for you to explain to others?",
+            "“What’s something you wish people understood about you without you saying it?",
+            "When did you feel most proud of me? Yung gusto mong ipagsigawan sa mundo.",
+            "What’s one thing you’re scared I might misunderstand about you?",
+            "What’s something you’re afraid could hurt us if left unspoken?",
+            "Anong paborito mong attribute ko? Yung natural na sa akin."
+        ];
+
+        let sessionDeck = [];
+        let currentIndex = 0;
+        let isCardFlipped = false;
+
+        const card = document.getElementById('spillCard');
+        const pickBtn = document.getElementById('pickBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const musicBtn = document.getElementById('musicBtn');
+        const questionText = document.getElementById('questionText');
+        const cardNumber = document.getElementById('cardNumber');
+        const frontText = document.getElementById('frontText');
+        const bgMusic = document.getElementById('bgMusic');
+        const heartsBg = document.getElementById('heartsBg');
+
+        function initSession() {
+            // Shuffle and pick top 10 unique questions
+            const shuffled = [...masterQuestions].sort(() => 0.5 - Math.random());
+            sessionDeck = shuffled.slice(0, 10);
+            currentIndex = 0;
+            isCardFlipped = false;
+
+            card.classList.remove('flipped');
+            frontText.textContent = "Tap to Pick";
+            pickBtn.textContent = "Pick a Card";
+            pickBtn.classList.remove('btn-pick-disabled');
+            pickBtn.disabled = false;
+
+            setTimeout(() => {
+                questionText.textContent = "Ready?";
+                cardNumber.textContent = "Card 0 / 10";
+            }, 400);
+
+            for (let i = 0; i < 3; i++) { setTimeout(createHeart, i * 200); }
+        }
+
+        function pickCard() {
+            if (currentIndex >= 10) return;
+
+            const question = sessionDeck[currentIndex];
+            currentIndex++;
+            createHeart();
+
+            if (isCardFlipped) {
+                card.classList.remove('flipped');
+                isCardFlipped = false;
+
+                setTimeout(() => {
+                    updateCardContent(question);
+                    card.classList.add('flipped');
+                    isCardFlipped = true;
+                }, 400);
+            } else {
+                updateCardContent(question);
+                card.classList.add('flipped');
+                isCardFlipped = true;
+            }
+
+            if (currentIndex === 10) {
+                pickBtn.textContent = "Last Card";
+            }
+        }
+
+        function updateCardContent(question) {
+            questionText.textContent = question;
+            cardNumber.textContent = `Card ${currentIndex} / 10`;
+
+            if (currentIndex === 10) {
+                setTimeout(() => {
+                    createConfetti();
+                    // Optionally update text after final card interaction
+                }, 1000);
+            }
+        }
+
+        function reset() {
+            initSession();
+        }
+
+        function toggleMusic() {
+            if (bgMusic.paused) {
+                bgMusic.play().then(() => {
+                    musicBtn.textContent = "Music: On";
+                    musicBtn.style.backgroundColor = "rgba(255, 255, 255, 0.4)";
+                }).catch(err => console.error(err));
+            } else {
+                bgMusic.pause();
+                musicBtn.textContent = "Music: Off";
+                musicBtn.style.backgroundColor = "rgba(255, 255, 255, 0.25)";
+            }
+        }
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = (Math.random() * 3 + 4) + 's';
+            heartsBg.appendChild(heart);
+            setTimeout(() => heart.remove(), 7000);
+        }
+
+        function createConfetti() {
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.style.position = 'absolute';
+                confetti.style.width = '12px';
+                confetti.style.height = '12px';
+                confetti.style.backgroundColor = ['#ffb6c1', '#ffc0cb', '#fad0c4', '#fbc2eb', '#fff'][Math.floor(Math.random() * 5)];
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.top = '-10px';
+                confetti.style.zIndex = '100';
+                document.body.appendChild(confetti);
+
+                confetti.animate([
+                    { transform: `translate3d(0, 0, 0) rotate(0deg)`, opacity: 1 },
+                    { transform: `translate3d(${(Math.random() - 0.5) * 200}px, 100vh, 0) rotate(${Math.random() * 360}deg)`, opacity: 0 }
+                ], {
+                    duration: Math.random() * 3000 + 2000,
+                    easing: 'ease-out'
+                }).onfinish = () => confetti.remove();
+            }
+
+            // Show end message after confetti
+            setTimeout(() => {
+                if (isCardFlipped) {
+                    card.classList.remove('flipped');
+                    isCardFlipped = false;
+                    setTimeout(() => {
+                        frontText.textContent = "You've reached the end. 💖";
+                        pickBtn.textContent = "End of Session";
+                        pickBtn.classList.add('btn-pick-disabled');
+                        pickBtn.disabled = true;
+                    }, 400);
+                }
+            }, 3000);
+        }
+
+        // Initialize background floating hearts
+        setInterval(() => {
+            if (Math.random() > 0.4) createHeart();
+        }, 1800);
+
+        // Event Listeners
+        pickBtn.addEventListener('click', pickCard);
+        card.addEventListener('click', () => {
+            if (currentIndex < 10 || !isCardFlipped) {
+                pickCard();
+            }
+        });
+        resetBtn.addEventListener('click', reset);
+        musicBtn.addEventListener('click', toggleMusic);
+
+        // Start and handle autoplay-like behavior on first interaction
+        const startMusic = () => {
+            if (bgMusic.paused) {
+                bgMusic.play().then(() => {
+                    musicBtn.textContent = "Music: On";
+                    musicBtn.style.backgroundColor = "rgba(255, 255, 255, 0.4)";
+                }).catch(err => console.log("Waiting for user interaction..."));
+            }
+            document.removeEventListener('click', startMusic);
+            document.removeEventListener('touchstart', startMusic);
+        };
+        document.addEventListener('click', startMusic);
+        document.addEventListener('touchstart', startMusic);
+
+        initSession();
+    </script>
+</body>
+
+</html>
